@@ -6,7 +6,7 @@ Agent skills for Claude Code and Codex. Each one gives a multi-step engineering 
 
 | Skill | What it does |
 |---|---|
-| [`kill-all-requirements`](./skills/kill-all-requirements/SKILL.md) | Turns a raw requirement into a reviewed PR. **Fable** researches it (with citations) and asks you about pain points, then **Opus** draws a visual plan (Artifact + `.excalidraw`). Once you approve, **Sonnet** implements it test-first. **Codex** reviews against the spec + plan until it approves. Finally it opens a PR with screenshots. |
+| [`requirement2pr`](./skills/requirement2pr/SKILL.md) | Turns a raw requirement into a reviewed PR. **Fable** researches it (with citations) and asks you about pain points, then **Opus** draws a visual plan (Artifact + `.excalidraw`). Once you approve, **Sonnet** implements it test-first. **Codex** reviews against the spec + plan until it approves. Finally it opens a PR with screenshots. |
 
 ## Installation (30-second setup)
 
@@ -21,17 +21,17 @@ There are two ways to install. Use one of them. If you install both, you get eve
 From inside a session:
 
 ```
-/plugin install my-skills --marketplace spartan-anhnhatduytran/my-skills
+/plugin install dannytran --marketplace spartan-anhnhatduytran/my-skills
 ```
 
 On older Claude Code versions, add the marketplace first:
 
 ```
 /plugin marketplace add spartan-anhnhatduytran/my-skills
-/plugin install my-skills@my-skills
+/plugin install dannytran@dannytran
 ```
 
-Plugin skills are namespaced, so you run them as `/my-skills:kill-all-requirements`.
+Plugin skills are namespaced, so you run them as `/dannytran:requirement2pr`.
 
 </details>
 
@@ -49,8 +49,8 @@ To install for everyone on the machine without prompts:
 npx skills@latest add spartan-anhnhatduytran/my-skills -g -a claude-code -a codex -y
 ```
 
-This gives you the bare command `/kill-all-requirements` in Claude Code and `$kill-all-requirements` in Codex.
-To update, run `npx skills update`. To remove, run `npx skills remove kill-all-requirements`.
+This gives you the bare command `/requirement2pr` in Claude Code and `$requirement2pr` in Codex.
+To update, run `npx skills update`. To remove, run `npx skills remove requirement2pr`.
 
 </details>
 
@@ -71,7 +71,7 @@ After installing, **start a new session**, because skills are loaded at startup.
 ## Usage
 
 ```
-/kill-all-requirements add a CLI script that converts Celsius to Fahrenheit, with tests
+/requirement2pr add a CLI script that converts Celsius to Fahrenheit, with tests
 ```
 
 1. It asks whether you have the Exa MCP. If you don't, it uses the built-in web search.
@@ -81,14 +81,14 @@ After installing, **start a new session**, because skills are loaded at startup.
 5. Codex reviews in rounds (`review-1.md`, `review-2.md`, …) until it returns `VERDICT: APPROVED`. If Sonnet disputes a finding, the dispute is sent to you to decide.
 6. It gives you the PR URL. The PR body has screenshots.
 
-Everything a run produces is written to `.planning/kar/<slug>/`.
+Everything a run produces is written to `.planning/r2p/<slug>/`.
 
 **Want to try it first?** Run it in a throwaway repo:
 
 ```bash
-mkdir kar-sandbox && cd kar-sandbox && git init -b main
+mkdir r2p-sandbox && cd r2p-sandbox && git init -b main
 echo '# sandbox' > README.md && git add . && git commit -m init
-gh repo create kar-sandbox --private --source . --push   # skip if you only want to go as far as the review step
+gh repo create r2p-sandbox --private --source . --push   # skip if you only want to go as far as the review step
 claude
 ```
 

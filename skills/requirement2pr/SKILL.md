@@ -1,6 +1,6 @@
 ---
-name: kill-all-requirements
-description: "Requirement-to-PR pipeline: research with citations (Fable) → clarify pain points → visual plan on an Artifact (Opus) → implement (Sonnet) → Codex review against spec+plan → PR with screenshots. Use when the user types /kill-all-requirements or asks to take a raw requirement all the way to a reviewed PR."
+name: requirement2pr
+description: "Requirement-to-PR pipeline: research with citations (Fable) → clarify pain points → visual plan on an Artifact (Opus) → implement (Sonnet) → Codex review against spec+plan → PR with screenshots. Use when the user types /requirement2pr or asks to take a raw requirement all the way to a reviewed PR."
 disable-model-invocation: true
 argument-hint: "<requirement in plain words>"
 allowed-tools:
@@ -16,7 +16,7 @@ allowed-tools:
   - WebSearch
 ---
 
-# /kill-all-requirements
+# /requirement2pr
 
 Input: `$ARGUMENTS` (the raw requirement). Reply in the user's language; files stay in English.
 
@@ -24,7 +24,7 @@ You are the **orchestrator**. You own every user question and every gate. Heavy 
 model-pinned subagents (`Agent` with `model:`). Briefs live in [prompts.md](./prompts.md).
 Use `SendMessage` to continue an agent. Don't respawn one, or it loses its context.
 
-Workspace: `.planning/kar/<slug>/` with `research.md`, `spec.md`, `plan.md`, `plan.excalidraw`,
+Workspace: `.planning/r2p/<slug>/` with `research.md`, `spec.md`, `plan.md`, `plan.excalidraw`,
 `review-<n>.md`, `screenshots/`. `<slug>` = kebab-case of the requirement (max 5 words).
 
 ## Phase 1 · Research + clarify (Fable)

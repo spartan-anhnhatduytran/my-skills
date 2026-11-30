@@ -1,6 +1,6 @@
 # Subagent briefs
 
-Fill `{…}` before sending. Every brief starts with: "Workspace: `.planning/kar/{slug}/`. Repo root: `{cwd}`."
+Fill `{…}` before sending. Every brief starts with: "Workspace: `.planning/r2p/{slug}/`. Repo root: `{cwd}`."
 
 ## Brief R — Research + clarify (Fable)
 
@@ -63,7 +63,7 @@ Return it under "DISPUTED:" with a one-line reason.
 
 ```bash
 codex review --base {BASE} "You are the gatekeeper for this branch. FIRST read
-.planning/kar/{slug}/spec.md and .planning/kar/{slug}/plan.md; they define what 'done' means.
+.planning/r2p/{slug}/spec.md and .planning/r2p/{slug}/plan.md; they define what 'done' means.
 Then review the diff:
 1) every acceptance criterion in spec.md: met / not met (cite file:line)
 2) deviations from plan.md
@@ -71,5 +71,5 @@ Then review the diff:
 List findings as: [P0|P1|P2] file:line — problem — fix.
 The LAST line must be exactly 'VERDICT: APPROVED' or 'VERDICT: CHANGES_REQUESTED'.
 Approve only if there are zero findings (any priority) and all acceptance criteria are met." \
-  | tee .planning/kar/{slug}/review-{n}.md
+  | tee .planning/r2p/{slug}/review-{n}.md
 ```
