@@ -1,6 +1,6 @@
 ---
 name: requirement2pr
-description: "Requirement-to-PR pipeline: research with citations (Fable) → clarify pain points → visual plan on an Artifact (Opus) → implement (Sonnet) → Codex review against spec+plan → PR with screenshots. Use when the user types /requirement2pr or asks to take a raw requirement all the way to a reviewed PR."
+description: "Requirement-to-PR pipeline: research with citations (Fable) → clarify pain points → visual plan on an Artifact (Opus) → implement (Sonnet) → Codex review (Fable if no Codex) against spec+plan → PR with screenshots. Use when the user types /requirement2pr or asks to take a raw requirement all the way to a reviewed PR."
 disable-model-invocation: true
 argument-hint: "<requirement in plain words>"
 allowed-tools:
@@ -61,11 +61,17 @@ Workspace: `.planning/r2p/<slug>/` with `research.md`, `spec.md`, `plan.md`, `pl
 2. Spawn `Agent(model: "sonnet", subagent_type: "general-purpose")` with **Brief I**.
    It implements `plan.md` test-first, commits, and returns the test command plus its real output.
 
-## Phase 4 · Codex review
+## Phase 4 · Independent review (Codex, or Fable as fallback)
 
 1. Everything must be committed (`codex review --base` only sees commits).
-2. Run, in the foreground, the command in **Brief C**, saving to `review-<n>.md`. It reviews against the
-   spec, the out-of-scope list and the hidden holdout scenarios.
+2. Pick the reviewer once, at the first round:
+   `command -v codex >/dev/null && codex login status >/dev/null 2>&1 && echo codex || echo fable`.
+   - **codex** → run the command in **Brief C** in the foreground, saving to `review-<n>.md`.
+   - **fable** (Claude Code only, no Codex) → build `review-prompt.md` exactly as Brief C does, but don't call codex.
+     Spawn a **new** `Agent(model: "fable", subagent_type: "general-purpose")` with **Brief F**.
+     It must not be the Phase 1 agent, and it must not be Sonnet. Later rounds: `SendMessage` the same reviewer.
+     Tell the user once: "Codex not found, Fable is reviewing."
+   Either way, the review checks the spec, the out-of-scope list and the hidden holdout scenarios.
 3. Read the last line, `VERDICT: APPROVED` or `VERDICT: CHANGES_REQUESTED`, and apply the loop policy:
 
 - `APPROVED` → go to Phase 5.
@@ -112,6 +118,8 @@ Codex has no `Agent(model:)` and no Artifact tool. Degrade like this:
 - **The holdout fence is location + instruction, not enforcement.** The file sits outside the repo, so
   repo greps never reach it, and the briefs forbid reading `~/.r2p/`. A subagent could still `cat` it.
   If you see a leak, upgrade to a `PreToolUse` hook that denies paths under `~/.r2p/`.
+- **The Fable reviewer must be a fresh agent.** The Phase 1 Fable agent wrote the spec, and a reviewer who
+  wrote the spec tends to read intent into the code. Only a separate agent counts as independent.
 - **Review files reach Sonnet.** If a `review-<n>.md` quotes holdout steps or values, rewrite that finding
   as "what a user observes" before you forward it.
 - **An out-of-scope list of strawmen is useless.** If the 7 entries are things nobody would ask for, send them back.

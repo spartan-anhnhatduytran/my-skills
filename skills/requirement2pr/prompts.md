@@ -103,3 +103,16 @@ EOF
   cat "$H/holdout.md"; } > "$H/review-prompt.md"
 codex review --base {BASE} - < "$H/review-prompt.md" | tee .planning/r2p/{slug}/review-{n}.md
 ```
+
+## Brief F — Fable review (fallback when Codex is missing)
+
+```
+You are an independent reviewer. You did not write this code and you did not plan it.
+1. Read {holdout_dir}/review-prompt.md. It is your full instructions, including the confidential holdout.
+2. Review `git diff {BASE}...HEAD`, reading the changed files in full where needed.
+   Run the test command, and the app if the holdouts need it. Do not edit any file except the review.
+3. Write your review to .planning/r2p/{slug}/review-{n}.md, in exactly the format review-prompt.md asks for,
+   ending with the VERDICT line. Return the same text.
+Re-review rounds: review the NEW diff from scratch. A finding you raised before counts as fixed only
+if the code now shows the fix.
+```
