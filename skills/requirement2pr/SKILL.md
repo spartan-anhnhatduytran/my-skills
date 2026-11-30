@@ -71,7 +71,7 @@ Goal: velocity. `plan.md` gives every task `owner: sonnet|opus` and a `wave`. Yo
 
 ## Phase 4 · Independent review (Codex, or Fable as fallback)
 
-1. Everything must be committed (`codex review --base` only sees commits).
+1. Everything must be committed (the reviewer only sees `git diff {BASE}...HEAD`).
 2. Pick the reviewer once, at the first round:
    `command -v codex >/dev/null && codex login status >/dev/null 2>&1 && echo codex || echo fable`.
    - **codex** → run the command in **Brief C** in the foreground, saving to `review-<n>.md`.
@@ -111,17 +111,18 @@ Codex has no `Agent(model:)` and no Artifact tool. Degrade like this:
 - Phase 3: if the `claude` CLI exists, run `claude -p --model <owner> "<Brief I>"` per task
   (same-wave tasks as parallel background processes). Otherwise implement inline,
   but then you wrote the holdout yourself, so it is no longer hidden. Say so and treat the holdout as plain acceptance tests.
-- Phase 4: still run `codex review` as a **separate process**, so the reviewer never sees the
+- Phase 4: still run `codex exec` (Brief C) as a **separate process**, so the reviewer never sees the
   implementer's reasoning.
 
 ## Gotchas
 
 - **Subagents cannot ask the user anything.** If a brief needs input, the agent returns questions.
   You ask them, then forward the answers with `SendMessage`.
-- **`codex review` without `--base` reviews the wrong diff.** Uncommitted work is invisible to `--base` too.
-  Commit first.
+- **Don't use `codex review --base <b> -`.** Some Codex versions refuse `--base` together with a custom prompt,
+  so the first round fails right away. Brief C uses `codex exec --sandbox read-only` and puts `{BASE}...HEAD`
+  in the prompt. Uncommitted work is invisible to that diff, so commit first.
 - **Relative image paths don't render in PR bodies.** Use the pushed `blob/...?raw=true` URL.
-- **Don't poll background jobs.** Run `codex review` in the foreground. If something auto-backgrounds, end the turn and wait.
+- **Don't poll background jobs.** Run Brief C's `codex exec` in the foreground. If something auto-backgrounds, end the turn and wait.
 - **The Artifact is not a document.** If the Opus agent sends back prose-heavy slides, send them back:
   diagrams carry the meaning, text is labels only.
 - **Never commit on `main`/`master`**, even for screenshots.

@@ -98,13 +98,16 @@ Return it under "DISPUTED:" with a one-line reason.
 
 ## Brief C — Codex review (shell)
 
-The prompt carries the holdout, so build it outside the repo and pipe it in with `-`:
+The prompt carries the holdout, so build it outside the repo and pipe it in with `-`.
+Use `codex exec`, not `codex review`. Some `codex review` versions reject `--base` together with a custom prompt,
+so the diff range goes inside the prompt instead.
 
 ```bash
 H={holdout_dir}
 { cat <<'EOF'
 You are the gatekeeper for this branch. FIRST read .planning/r2p/{slug}/spec.md and
-.planning/r2p/{slug}/plan.md; they define what 'done' means. Then review the diff:
+.planning/r2p/{slug}/plan.md; they define what 'done' means. Then review ONLY `git diff {BASE}...HEAD`
+(run it yourself; read changed files in full where needed). Do not edit any file. Check:
 1) every acceptance criterion in spec.md: met / not met (cite file:line)
 2) "Out of scope (never)" in spec.md: anything in the diff that does one of these is a P0 (scope drift)
 3) deviations from plan.md
@@ -120,7 +123,8 @@ Approve only if there are zero findings (any priority), all acceptance criteria 
 --- HOLDOUT (confidential) ---
 EOF
   cat "$H/holdout.md"; } > "$H/review-prompt.md"
-codex review --base {BASE} - < "$H/review-prompt.md" | tee .planning/r2p/{slug}/review-{n}.md
+codex exec --sandbox read-only -o .planning/r2p/{slug}/review-{n}.md - < "$H/review-prompt.md"
+tail -n 1 .planning/r2p/{slug}/review-{n}.md   # VERDICT line
 ```
 
 ## Brief F — Fable review (fallback when Codex is missing)
