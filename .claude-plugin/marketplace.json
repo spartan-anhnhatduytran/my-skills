@@ -1,0 +1,13 @@
+{
+  "name": "dannytran",
+  "owner": { "name": "spartan-anhnhatduytran", "url": "https://github.com/spartan-anhnhatduytran" },
+  "description": "Personal agent skills, installable as a Claude Code plugin.",
+  "plugins": [
+    {
+      "name": "dannytran",
+      "source": "./",
+      "description": "Requirement-to-PR pipeline: research → visual plan → implement → Codex review → PR.",
+      "category": "engineering"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "dannytran",
+  "version": "0.1.0",
+  "description": "Requirement-to-PR pipeline for Claude Code: research with citations, visual plan, TDD implement, Codex review, PR with screenshots.",
+  "author": { "name": "spartan-anhnhatduytran", "url": "https://github.com/spartan-anhnhatduytran" },
+  "repository": "https://github.com/spartan-anhnhatduytran/my-skills",
+  "license": "MIT",
+  "keywords": ["skills", "requirements", "planning", "tdd", "code-review", "codex"],
+  "skills": ["./skills/requirement2pr"]
+}
