@@ -75,13 +75,16 @@ After installing, **start a new session**, because skills are loaded at startup.
 ```
 
 1. It asks whether you have the Exa MCP. If you don't, it uses the built-in web search.
-2. It shows a research summary with citations, then asks multiple-choice questions about your pain points.
-3. It sends an Artifact link with diagrams. Choose **Approve plan** or **Request changes**.
-4. It creates a `feature/<slug>` branch, and Sonnet commits the code and tests.
-5. Codex reviews in rounds (`review-1.md`, `review-2.md`, …) until it returns `VERDICT: APPROVED`. If Sonnet disputes a finding, the dispute is sent to you to decide.
-6. It gives you the PR URL. The PR body has screenshots.
+2. It shows a research summary with citations, then asks at most 4 questions about your pain points. Each one has a proposed answer already filled in.
+3. It proposes 7 things the change must **never** do. You move any you actually want back into scope.
+   Fable also writes **holdout scenarios** that only Codex sees. Sonnet never sees them.
+4. It sends an Artifact link with diagrams. Choose **Approve plan** or **Request changes**.
+5. It creates a `feature/<slug>` branch, and Sonnet commits the code and tests.
+6. Codex reviews in rounds (`review-1.md`, `review-2.md`, …) against the spec, the out-of-scope list and the holdouts, until it returns `VERDICT: APPROVED`. If Sonnet disputes a finding, the dispute is sent to you to decide.
+7. It gives you the PR URL. The PR body has screenshots.
 
-Everything a run produces is written to `.planning/r2p/<slug>/`.
+Everything a run produces is written to `.planning/r2p/<slug>/`. The exception is the holdouts: they live outside the repo,
+in `~/.r2p/<repo>/<slug>/holdout.md`. Set `R2P_HOME` to put them somewhere else.
 
 **Want to try it first?** Run it in a throwaway repo:
 
