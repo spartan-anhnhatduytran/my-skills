@@ -32,11 +32,19 @@ Workspace: `.planning/r2p/<slug>/` with `research.md`, `spec.md`, `plan.md`, `pl
 1. `AskUserQuestion`: "Do you have the Exa MCP?" Options: **Exa** / **Built-in WebSearch**.
    Put Exa first with "(Recommended)" only if a `mcp__*Exa*web_search*` tool is visible.
 2. Spawn `Agent(model: "fable", subagent_type: "general-purpose")` with **Brief R** (prompts.md).
-   It writes `research.md` and returns a summary, citations, and up to 6 pain-point questions.
-3. Show the user the citation list (`[n] title — url`). Ask the questions via `AskUserQuestion`
-   (max 4 per call, multiple choice, recommended option first).
-4. `SendMessage` the answers back to the same Fable agent. It either returns follow-up questions
-   (max 2 extra rounds) or writes `spec.md`. Stop asking when it says `SPEC_READY`.
+   It writes `research.md` and returns a summary, citations, and **at most 4** pain-point questions.
+   Each question comes with a proposed answer already filled in.
+3. Show the user the citation list (`[n] title — url`). Ask the questions in one `AskUserQuestion` call,
+   passing the JSON through as-is. The recommended option is already first.
+4. `SendMessage` the answers back to the same Fable agent. It returns either follow-up questions
+   (at most 2 extra rounds) or `OUT_OF_SCOPE_DRAFT` (7 entries).
+5. **Strike list.** `AskUserQuestion` with `multiSelect: true`: "Which of these should actually be IN scope?"
+   Put entries 1-4 in one question and 5-7 in a second. Unselected entries stay out of scope.
+   `SendMessage` the selections back.
+6. Fable writes `spec.md` (including **Out of scope (never)**) and the holdout file outside the repo,
+   then replies `SPEC_READY` + holdout titles. Show the titles and tell the user they can review
+   `~/.r2p/<repo>/<slug>/holdout.md` in their editor. **Never read the holdout yourself and never
+   forward it to Opus or Sonnet.** Only Brief C uses it.
 
 ## Phase 2 · Visual plan (Opus)
 
@@ -56,7 +64,8 @@ Workspace: `.planning/r2p/<slug>/` with `research.md`, `spec.md`, `plan.md`, `pl
 ## Phase 4 · Codex review
 
 1. Everything must be committed (`codex review --base` only sees commits).
-2. Run, in the foreground, the command in **Brief C**, saving to `review-<n>.md`.
+2. Run, in the foreground, the command in **Brief C**, saving to `review-<n>.md`. It reviews against the
+   spec, the out-of-scope list and the hidden holdout scenarios.
 3. Read the last line, `VERDICT: APPROVED` or `VERDICT: CHANGES_REQUESTED`, and apply the loop policy:
 
 - `APPROVED` → go to Phase 5.
@@ -84,7 +93,8 @@ Workspace: `.planning/r2p/<slug>/` with `research.md`, `spec.md`, `plan.md`, `pl
 
 Codex has no `Agent(model:)` and no Artifact tool. Degrade like this:
 - Phases 1–2: run inline. For Phase 2, write a standalone `plan.html` (same diagrams) and `open` it.
-- Phase 3: if the `claude` CLI exists, run `claude -p --model sonnet "<Brief I>"`. Otherwise implement inline.
+- Phase 3: if the `claude` CLI exists, run `claude -p --model sonnet "<Brief I>"`. Otherwise implement inline,
+  but then you wrote the holdout yourself, so it is no longer hidden. Say so and treat the holdout as plain acceptance tests.
 - Phase 4: still run `codex review` as a **separate process**, so the reviewer never sees the
   implementer's reasoning.
 
@@ -99,3 +109,10 @@ Codex has no `Agent(model:)` and no Artifact tool. Degrade like this:
 - **The Artifact is not a document.** If the Opus agent sends back prose-heavy slides, send them back:
   diagrams carry the meaning, text is labels only.
 - **Never commit on `main`/`master`**, even for screenshots.
+- **The holdout fence is location + instruction, not enforcement.** The file sits outside the repo, so
+  repo greps never reach it, and the briefs forbid reading `~/.r2p/`. A subagent could still `cat` it.
+  If you see a leak, upgrade to a `PreToolUse` hook that denies paths under `~/.r2p/`.
+- **Review files reach Sonnet.** If a `review-<n>.md` quotes holdout steps or values, rewrite that finding
+  as "what a user observes" before you forward it.
+- **An out-of-scope list of strawmen is useless.** If the 7 entries are things nobody would ask for, send them back.
+  Each entry should be a tempting extension.
