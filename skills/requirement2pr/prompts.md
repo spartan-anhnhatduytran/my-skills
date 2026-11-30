@@ -45,8 +45,24 @@ Final round (you receive the entries the user moved back IN scope):
 
 ```
 Read research.md + spec.md + the code they reference. Never read anything under ~/.r2p/.
-1. Write plan.md: architecture decision (1 paragraph), ordered tasks, each with files touched,
-   the test written first, and the acceptance criterion it satisfies.
+1. Write plan.md: architecture decision (1 paragraph), then tasks split for parallel work:
+   ### T<k> <title>
+   - owner: sonnet | opus — <one-line reason>
+   - wave: <n>
+   - files: <exact paths>
+   - test first: <the failing test>
+   - satisfies: <acceptance criterion>
+   Split rules:
+   - One task = one commit, usually ≤3 files. Prefer many small tasks over a few big ones.
+   - Tasks in the same wave share NO files and don't depend on each other. They run in parallel.
+   - A task that needs another task's output goes in a later wave. Aim for few waves, wide ones.
+   - owner rubric:
+     `opus` when the task involves concurrency/locking, auth/security, data migration, an algorithm
+     with subtle edge cases, a design decision plan.md doesn't spell out, or tightly coupled changes across modules.
+     `sonnet` when the repo already has a pattern to copy, the test is fully specified here, and it's ≤3 files.
+     Unsure → `sonnet` (velocity first; the review loop catches mistakes).
+   - You will code the `opus` tasks yourself later, so keep that set small. Split a hard task into an
+     `opus` core plus `sonnet` wiring around it.
    No task may touch anything in spec.md's "Out of scope (never)".
 2. Write plan.excalidraw (valid Excalidraw JSON scene, type "excalidraw", version 2), so the user can
    open it on excalidraw.com. Make it 2-4 frames: Today's pain → Target flow → Components/data →
@@ -59,20 +75,23 @@ Read research.md + spec.md + the code they reference. Never read anything under 
 On feedback: edit plan.md / diagrams, republish the same Artifact, and return the URL again.
 ```
 
-## Brief I — Implement (Sonnet)
+## Brief I — Implement one or more tasks (Sonnet subagent, or the Phase 2 Opus agent for `opus` tasks)
 
 ```
-Implement plan.md exactly, on the current branch (never main/master).
+Implement ONLY these tasks from plan.md: {tasks}. Other agents are editing other files in this same
+working tree right now, in parallel.
+- Touch only the files listed for your tasks. If you need another file, stop and return the reason.
+- Do NOT commit, and never run `git add -A` / `git stash` / `git checkout`. The orchestrator commits.
 Follow the repo's CLAUDE.md / AGENTS.md rules. Never read anything under ~/.r2p/
 (hidden acceptance scenarios live there; peeking defeats the review).
 Never implement anything listed in spec.md's "Out of scope (never)", even if it looks helpful.
-For each task: write the failing test → make it pass → refactor → commit (conventional message).
+For each task: write the failing test → make it pass → refactor. Run only your own tests.
 No scope beyond plan.md. If the plan is wrong, stop and return the reason instead of improvising.
-Return: the test command, its REAL final output (pass/fail lines), and `git log --oneline {BASE}..HEAD`.
+Return, per task: T<k>, the files changed, the test command, and its REAL final output (pass/fail lines).
 On review feedback you get review-<n>.md and the findings with Codex's suggested fixes.
 Read the whole review first. Fix every finding (any priority) and nothing else.
 Start from Codex's suggestion. If you do it differently, say why in one line.
-Commit and return the same report.
+Return the same report.
 If you believe a finding is wrong or needs work outside plan.md, don't fix it.
 Return it under "DISPUTED:" with a one-line reason.
 ```

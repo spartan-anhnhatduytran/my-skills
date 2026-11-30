@@ -1,6 +1,6 @@
 ---
 name: requirement2pr
-description: "Requirement-to-PR pipeline: research with citations (Fable) → clarify pain points → visual plan on an Artifact (Opus) → implement (Sonnet) → Codex review (Fable if no Codex) against spec+plan → PR with screenshots. Use when the user types /requirement2pr or asks to take a raw requirement all the way to a reviewed PR."
+description: "Requirement-to-PR pipeline: research with citations (Fable) → clarify pain points → visual plan on an Artifact (Opus splits tasks) → implement (parallel Sonnet subagents; Opus codes the hard tasks) → Codex review (Fable if no Codex) against spec+plan → PR with screenshots. Use when the user types /requirement2pr or asks to take a raw requirement all the way to a reviewed PR."
 disable-model-invocation: true
 argument-hint: "<requirement in plain words>"
 allowed-tools:
@@ -54,12 +54,20 @@ Workspace: `.planning/r2p/<slug>/` with `research.md`, `spec.md`, `plan.md`, `pl
    On changes, `SendMessage` the feedback to the same Opus agent and republish. Loop until approved.
    **No code is written before approval.**
 
-## Phase 3 · Implement (Sonnet)
+## Phase 3 · Implement (Sonnet fan-out + Opus for hard tasks)
+
+Goal: velocity. `plan.md` gives every task `owner: sonnet|opus` and a `wave`. You dispatch. Subagents can't spawn subagents.
 
 1. Run `git branch --show-current`. If it prints `main`/`master`/`develop`, run `git switch -c feature/<slug>` first.
    Record `BASE` (the branch you came from).
-2. Spawn `Agent(model: "sonnet", subagent_type: "general-purpose")` with **Brief I**.
-   It implements `plan.md` test-first, commits, and returns the test command plus its real output.
+2. For each wave, in order, send **one message** that does all of the following, so the work runs in parallel:
+   - each `owner: sonnet` task → a new `Agent(model: "sonnet", subagent_type: "general-purpose")` with **Brief I** (`{tasks}` = that one task)
+   - all `owner: opus` tasks in the wave → `SendMessage` to the **Phase 2 Opus agent** with **Brief I** (`{tasks}` = those tasks).
+     It already holds the plan context, so don't spawn a new Opus.
+3. Agents don't commit. When they return, commit each task yourself: `git add <its files> && git commit -m "<type>: T<k> <title>"`.
+   Then run the full test command once. If it's red, `SendMessage` the failure to the owner of the failing task.
+   Move to the next wave only when it's green.
+4. Keep a `task → agent id` map. Phase 4 routes findings through it.
 
 ## Phase 4 · Independent review (Codex, or Fable as fallback)
 
@@ -75,11 +83,12 @@ Workspace: `.planning/r2p/<slug>/` with `research.md`, `spec.md`, `plan.md`, `pl
 3. Read the last line, `VERDICT: APPROVED` or `VERDICT: CHANGES_REQUESTED`, and apply the loop policy:
 
 - `APPROVED` → go to Phase 5.
-- `CHANGES_REQUESTED` → `SendMessage` the Sonnet agent the path to the **full `review-<n>.md`** plus a list of
-  **every finding with Codex's suggested fix** (P0, P1 and P2). Then re-run Brief C
+- `CHANGES_REQUESTED` → group findings by file → task owner (from the map). Send each owner, in parallel,
+  the path to the **full `review-<n>.md`** plus **its findings with Codex's suggested fix** (P0, P1 and P2).
+  A finding that maps to no task goes to Opus. Commit per owner, then re-run Brief C
   as `review-<n+1>`. Repeat until `APPROVED`. Every priority gets fixed. Nothing is waived.
 - **Concerns go to the user, not into a silent loop.** Stop and `AskUserQuestion` when:
-  Sonnet disputes a finding, the same finding comes back in 2 rounds, a fix would go beyond plan.md,
+  an implementer disputes a finding, the same finding comes back in 2 rounds, a fix would go beyond plan.md,
   or round 5 is reached. Show the finding, both views, and the options **Fix it** / **Skip it** / **Stop**.
 - No `VERDICT:` line → re-run Brief C once. If it is still missing, treat it as a concern.
 
@@ -99,7 +108,8 @@ Workspace: `.planning/r2p/<slug>/` with `research.md`, `spec.md`, `plan.md`, `pl
 
 Codex has no `Agent(model:)` and no Artifact tool. Degrade like this:
 - Phases 1–2: run inline. For Phase 2, write a standalone `plan.html` (same diagrams) and `open` it.
-- Phase 3: if the `claude` CLI exists, run `claude -p --model sonnet "<Brief I>"`. Otherwise implement inline,
+- Phase 3: if the `claude` CLI exists, run `claude -p --model <owner> "<Brief I>"` per task
+  (same-wave tasks as parallel background processes). Otherwise implement inline,
   but then you wrote the holdout yourself, so it is no longer hidden. Say so and treat the holdout as plain acceptance tests.
 - Phase 4: still run `codex review` as a **separate process**, so the reviewer never sees the
   implementer's reasoning.
@@ -122,5 +132,11 @@ Codex has no `Agent(model:)` and no Artifact tool. Degrade like this:
   wrote the spec tends to read intent into the code. Only a separate agent counts as independent.
 - **Review files reach Sonnet.** If a `review-<n>.md` quotes holdout steps or values, rewrite that finding
   as "what a user observes" before you forward it.
+- **Parallel agents must not commit.** Concurrent `git commit` calls race on `.git/index.lock`, and `git add -A`
+  sweeps in another agent's half-written files. Agents return their file list, and you commit each task.
+- **Two tasks in one wave that share a file will overwrite each other.** If plan.md has that overlap,
+  send it back to Opus before Phase 3. Don't serialize it silently.
+- **Everything tagged `opus` kills the velocity.** If more than about a third of tasks are `opus`, ask Opus
+  to split the hard ones: the tricky core stays `opus`, the mechanical wiring around it goes to `sonnet`.
 - **An out-of-scope list of strawmen is useless.** If the 7 entries are things nobody would ask for, send them back.
   Each entry should be a tempting extension.
