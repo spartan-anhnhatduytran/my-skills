@@ -6,7 +6,7 @@ Agent skills for Claude Code and Codex. Each one gives a multi-step engineering 
 
 | Skill | What it does |
 |---|---|
-| [`requirement2pr`](./skills/requirement2pr/SKILL.md) | Turns a raw requirement into a reviewed PR. **Fable** researches it (with citations) and asks you about pain points, then **Opus** draws a visual plan (Artifact + `.excalidraw`). Once you approve, **Sonnet** implements it test-first. **Codex** reviews against the spec + plan until it approves. Finally it opens a PR with screenshots. |
+| [`requirement2pr`](./skills/requirement2pr/SKILL.md) | Turns a raw requirement into a reviewed PR. **Fable** researches it (with citations) and asks you about pain points, then **Opus** draws a visual plan (Artifact + `.excalidraw`). Once you approve, **Sonnet** implements it test-first. **Codex** (or Fable, if you only have Claude Code) reviews against the spec + plan until it approves. Finally it opens a PR with screenshots. |
 
 ## Installation (30-second setup)
 
@@ -80,7 +80,7 @@ After installing, **start a new session**, because skills are loaded at startup.
    Fable also writes **holdout scenarios** that only Codex sees. Sonnet never sees them.
 4. It sends an Artifact link with diagrams. Choose **Approve plan** or **Request changes**.
 5. It creates a `feature/<slug>` branch, and Sonnet commits the code and tests.
-6. Codex reviews in rounds (`review-1.md`, `review-2.md`, …) against the spec, the out-of-scope list and the holdouts, until it returns `VERDICT: APPROVED`. If Sonnet disputes a finding, the dispute is sent to you to decide.
+6. Codex (or a separate Fable agent if Codex is not installed) reviews in rounds (`review-1.md`, `review-2.md`, …) against the spec, the out-of-scope list and the holdouts, until it returns `VERDICT: APPROVED`. If Sonnet disputes a finding, the dispute is sent to you to decide.
 7. It gives you the PR URL. The PR body has screenshots.
 
 Everything a run produces is written to `.planning/r2p/<slug>/`. The exception is the holdouts: they live outside the repo,
@@ -100,7 +100,7 @@ claude
 | Tool | Needed for | Required? |
 |---|---|---|
 | [`gh`](https://cli.github.com), logged in | push + PR | yes |
-| [`codex`](https://github.com/openai/codex) CLI, logged in | review phase | yes |
+| [`codex`](https://github.com/openai/codex) CLI, logged in | review phase | no, falls back to a separate Fable reviewer (Claude Code only) |
 | Claude Code with Fable / Opus / Sonnet access | a model per phase | yes (in Codex, the phases run inline) |
 | Exa MCP | better research | no, it falls back to web search |
 | [Spartan AI Toolkit](https://github.com/spartan-stratos) | `/spartan:pr-ready` | no, it falls back to `gh pr create` |
