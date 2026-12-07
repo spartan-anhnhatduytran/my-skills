@@ -1,10 +1,10 @@
 {
   "name": "dannytran",
   "version": "0.1.0",
-  "description": "Requirement-to-PR pipeline for Claude Code: research with citations, visual plan, parallel TDD implement (Sonnet subagents + Opus for hard tasks), Codex review, PR with screenshots.",
+  "description": "Requirement-to-PR pipeline (research, visual plan, parallel TDD implement, Codex review, PR) and eval failure analysis (every failed sample read, shapes ranked by points lost, cheap wins, HTML report).",
   "author": { "name": "spartan-anhnhatduytran", "url": "https://github.com/spartan-anhnhatduytran" },
   "repository": "https://github.com/spartan-anhnhatduytran/my-skills",
   "license": "MIT",
-  "keywords": ["skills", "requirements", "planning", "tdd", "code-review", "codex"],
-  "skills": ["./skills/requirement2pr"]
+  "keywords": ["skills", "requirements", "planning", "tdd", "code-review", "codex", "evals", "error-analysis"],
+  "skills": ["./skills/requirement2pr", "./skills/analyze-failures"]
 }
