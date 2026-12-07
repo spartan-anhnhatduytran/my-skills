@@ -60,7 +60,7 @@ To update, run `npx skills update`. To remove, run `npx skills remove requiremen
 
 ```bash
 git clone https://github.com/spartan-anhnhatduytran/my-skills.git
-./my-skills/install.sh   # symlinks skills/* into ~/.claude/skills and ~/.codex/skills
+./my-skills/install.sh   # symlinks skills/* into ~/.claude/skills, ~/.codex/skills and ~/.gemini/config/skills (Antigravity)
 ```
 
 Edits in the clone take effect immediately. Run `git pull` to update.
