@@ -1,6 +1,6 @@
 ---
 name: requirement2pr
-description: "Requirement-to-PR pipeline: research with citations (Fable) → clarify pain points → visual plan on an Artifact (Opus splits tasks) → implement (parallel Sonnet subagents; Opus codes the hard tasks) → Codex review (Fable if no Codex) against spec+plan → PR with screenshots. Use when the user types /requirement2pr or asks to take a raw requirement all the way to a reviewed PR."
+description: "Requirement-to-PR pipeline: research with citations (Fable) → clarify pain points → visual plan on an Artifact (Opus splits tasks) → implement (parallel Sonnet subagents; Opus codes the hard tasks) → Codex review (Fable if no Codex) against spec+plan → PR with screenshots. Use for heavy, hard or unclear work where the spec must be clarified first (new subsystem, cross-module change, vague requirement, unknown API), when the user types /requirement2pr. For small, clear fixes use /rush."
 disable-model-invocation: true
 argument-hint: "<requirement in plain words>"
 allowed-tools:
@@ -26,6 +26,13 @@ Use `SendMessage` to continue an agent. Don't respawn one, or it loses its conte
 
 Workspace: `.planning/r2p/<slug>/` with `research.md`, `spec.md`, `plan.md`, `plan.excalidraw`,
 `review-<n>.md`, `screenshots/`. `<slug>` = kebab-case of the requirement (max 5 words).
+
+## Phase 0 · Fit check
+
+This pipeline is for heavy, hard or unclear work: it trades speed for a clarified spec and correct code.
+If the requirement is small and already clear (about ≤3 files, no open questions, no unknown API),
+`AskUserQuestion`: **Continue with /requirement2pr** / **Switch to /rush**. On switch, stop here and tell the user
+to run `/rush <requirement>`.
 
 ## Phase 1 · Research + clarify (Fable)
 
@@ -56,7 +63,7 @@ Workspace: `.planning/r2p/<slug>/` with `research.md`, `spec.md`, `plan.md`, `pl
 
 ## Phase 3 · Implement (Sonnet fan-out + Opus for hard tasks)
 
-Goal: velocity. `plan.md` gives every task `owner: sonnet|opus` and a `wave`. You dispatch. Subagents can't spawn subagents.
+Goal: correctness first, then parallelism. `plan.md` gives every task `owner: sonnet|opus` and a `wave`. You dispatch. Subagents can't spawn subagents.
 
 1. Run `git branch --show-current`. If it prints `main`/`master`/`develop`, run `git switch -c feature/<slug>` first.
    Record `BASE` (the branch you came from).
@@ -137,7 +144,8 @@ Codex has no `Agent(model:)` and no Artifact tool. Degrade like this:
   sweeps in another agent's half-written files. Agents return their file list, and you commit each task.
 - **Two tasks in one wave that share a file will overwrite each other.** If plan.md has that overlap,
   send it back to Opus before Phase 3. Don't serialize it silently.
-- **Everything tagged `opus` kills the velocity.** If more than about a third of tasks are `opus`, ask Opus
-  to split the hard ones: the tricky core stays `opus`, the mechanical wiring around it goes to `sonnet`.
+- **Hard work handed to `sonnet` to save time is the expensive mistake here.** The review loop catches bugs,
+  not a wrong design. A task with a subtle core (algorithm, concurrency, cross-module contract, migration) stays `opus`,
+  however many there are. Only the mechanical wiring around that core goes to `sonnet`.
 - **An out-of-scope list of strawmen is useless.** If the 7 entries are things nobody would ask for, send them back.
   Each entry should be a tempting extension.

@@ -60,9 +60,9 @@ Read research.md + spec.md + the code they reference. Never read anything under 
      `opus` when the task involves concurrency/locking, auth/security, data migration, an algorithm
      with subtle edge cases, a design decision plan.md doesn't spell out, or tightly coupled changes across modules.
      `sonnet` when the repo already has a pattern to copy, the test is fully specified here, and it's ≤3 files.
-     Unsure → `sonnet` (velocity first; the review loop catches mistakes).
-   - You will code the `opus` tasks yourself later, so keep that set small. Split a hard task into an
-     `opus` core plus `sonnet` wiring around it.
+     Unsure → `opus` (correctness first; this pipeline exists for hard work).
+   - You will code the `opus` tasks yourself later. Don't shrink that set to go faster. Instead, split each hard task into an
+     `opus` core plus the `sonnet` wiring around it.
    No task may touch anything in spec.md's "Out of scope (never)".
 2. Write plan.excalidraw (valid Excalidraw JSON scene, type "excalidraw", version 2), so the user can
    open it on excalidraw.com. Make it 2-4 frames: Today's pain → Target flow → Components/data →
